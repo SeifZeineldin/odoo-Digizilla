@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Report Action Definition -->
+    <record id="action_report_digizilla" model="ir.actions.report">
+        <field name="name">Digizilla Report</field>
+        <field name="model">digizilla.record</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">digizilla_module.report_digizilla_document</field>
+        <field name="print_report_name">'Digizilla - %s' % (object.name)</field>
+        
+        <!-- إضافة هذه السطور لضمان تمرير doc_ids -->
+        <field name="binding_model_id" ref="model_digizilla_record"/>
+        <field name="binding_type">report</field>
+        <field name="multi">True</field>
+        
+        <!-- تأكد من صلاحيات المستخدم -->
+        <field name="groups_id" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+</odoo>

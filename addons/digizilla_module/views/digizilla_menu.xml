@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+    Menu في Odoo زي URLs في Django
+    بيحدد ازاي المستخدم يوصل للـ views
+    -->
+
+    <!-- Root Menu Item (Top Level) -->
+    <menuitem id="menu_digizilla_root"
+              name="Digizilla"
+              sequence="10"
+              web_icon="digizilla_module,static/description/icon.png"/>
+
+    <!-- Sub Menu: Main -->
+    <menuitem id="menu_digizilla_main"
+              name="Management"
+              parent="menu_digizilla_root"
+              sequence="10"/>
+
+    <!-- Action for Digizilla Records -->
+    <record id="action_digizilla" model="ir.actions.act_window">
+        <field name="name">Digizilla Records</field>
+        <field name="res_model">digizilla.record</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_digizilla_search"/>
+    </record>
+
+    <!-- Menu Item: Digizilla Records -->
+    <menuitem id="menu_digizilla_records"
+              name="Digizilla Records"
+              parent="menu_digizilla_main"
+              action="action_digizilla"
+              sequence="10"/>
+
+    <!-- Menu Item: Digizilla Report -->
+    <menuitem id="menu_digizilla_report"
+              name="Digizilla Report"
+              parent="menu_digizilla_main"
+              action="action_report_digizilla"
+              sequence="20"/>
+
+    <!-- Menu Item: Tags (Configuration) -->
+    <record id="action_digizilla_tags" model="ir.actions.act_window">
+        <field name="name">Tags</field>
+        <field name="res_model">digizilla.tag</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Configuration Menu -->
+    <menuitem id="menu_digizilla_configuration"
+              name="Configuration"
+              parent="menu_digizilla_root"
+              sequence="100"/>
+
+    <menuitem id="menu_digizilla_tags"
+              name="Tags"
+              parent="menu_digizilla_configuration"
+              action="action_digizilla_tags"
+              sequence="10"/>
+
+</odoo>

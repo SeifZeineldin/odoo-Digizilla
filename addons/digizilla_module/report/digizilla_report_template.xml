@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_digizilla_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <!-- Header -->
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <h1 style="color: #2c3e50;">Digizilla Report</h1>
+                        <p style="color: #7f8c8d; font-style: italic;">
+                            Generated on <span t-esc="datetime.datetime.now().strftime('%Y-%m-%d %H:%M')"/>
+                        </p>
+                    </div>
+                    
+                    <!-- التحقق من وجود بيانات -->
+                    <t t-if="not docs and not doc_ids">
+                        <div style="background-color: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 5px;">
+                            <h4>No Data Available</h4>
+                            <p>Please select records to generate the report.</p>
+                        </div>
+                    </t>
+                    
+                    <!-- If we have document IDs but no docs, fetch them manually -->
+                    <t t-if="doc_ids and not docs">
+                        <t t-set="docs" t-value="model.browse(doc_ids)"/>
+                    </t>
+                    
+                    <!-- عرض البيانات -->
+                    <t t-if="docs">
+                        <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                            <h3 style="margin-top: 0;">Report Summary</h3>
+                            <p>Total Records: <strong t-esc="len(docs)"/></p>
+                            <p>Total Customers: <strong t-esc="sum(record.customer_count for record in docs)"/></p>
+                        </div>
+                        
+                        <!-- عرض كل سجل -->
+                        <t t-foreach="docs" t-as="o">
+                            <div style="margin-bottom: 40px; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; page-break-inside: avoid;">
+                                <!-- عنوان السجل -->
+                                <div style="background-color: #f5f7fa; padding: 15px; border-bottom: 2px solid #3498db;">
+                                    <h3 style="margin: 0; color: #2c3e50;">
+                                        <t t-esc="o.name"/>
+                                        <span style="font-size: 14px; color: #7f8c8d; margin-left: 10px;">
+                                            (ID: <t t-esc="o.id"/>)
+                                        </span>
+                                    </h3>
+                                </div>
+                                
+                                <div style="padding: 20px;">
+                                    <!-- معلومات السجل الأساسية -->
+                                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">
+                                        <div style="padding: 10px; border: 1px solid #eee; border-radius: 5px;">
+                                            <strong style="color: #555; display: block; margin-bottom: 5px;">Gender:</strong>
+                                            <span>
+                                                <t t-if="o.gender == 'male'">👨 Male</t>
+                                                <t t-elif="o.gender == 'female'">👩 Female</t>
+                                                <t t-else="">⚧ Other</t>
+                                            </span>
+                                        </div>
+                                        
+                                        <div style="padding: 10px; border: 1px solid #eee; border-radius: 5px;">
+                                            <strong style="color: #555; display: block; margin-bottom: 5px;">Country:</strong>
+                                            <span><t t-esc="o.country_id.name if o.country_id else 'N/A'"/></span>
+                                        </div>
+                                        
+                                        <div style="padding: 10px; border: 1px solid #eee; border-radius: 5px;">
+                                            <strong style="color: #555; display: block; margin-bottom: 5px;">Company:</strong>
+                                            <span><t t-esc="o.company_id.name if o.company_id else 'N/A'"/></span>
+                                        </div>
+                                        
+                                        <div style="padding: 10px; border: 1px solid #eee; border-radius: 5px;">
+                                            <strong style="color: #555; display: block; margin-bottom: 5px;">Joining Date:</strong>
+                                            <span>
+                                                <t t-esc="o.joining_date.strftime('%Y-%m-%d') if o.joining_date else 'N/A'"/>
+                                            </span>
+                                        </div>
+                                        
+                                        <div style="padding: 10px; border: 1px solid #eee; border-radius: 5px;">
+                                            <strong style="color: #555; display: block; margin-bottom: 5px;">Total Customers:</strong>
+                                            <span t-esc="o.customer_count" 
+                                                  style="background-color: #3498db; color: white; padding: 3px 10px; border-radius: 15px; font-weight: bold;"/>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- قائمة العملاء -->
+                                    <t t-if="o.customer_ids and len(o.customer_ids) > 0">
+                                        <div style="margin-top: 25px;">
+                                            <h4 style="color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+                                                📋 Associated Customers (<t t-esc="len(o.customer_ids)"/>)
+                                            </h4>
+                                            
+                                            <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+                                                <thead>
+                                                    <tr style="background-color: #f2f2f2;">
+                                                        <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: bold;">Name</th>
+                                                        <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: bold;">Email</th>
+                                                        <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: bold;">Phone</th>
+                                                        <th style="padding: 12px; text-align: left; border: 1px solid #ddd; font-weight: bold;">Address</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="o.customer_ids" t-as="customer">
+                                                        <tr>
+                                                            <td style="padding: 10px; border: 1px solid #ddd;">
+                                                                <strong><t t-esc="customer.name"/></strong>
+                                                            </td>
+                                                            <td style="padding: 10px; border: 1px solid #ddd;">
+                                                                <t t-if="customer.email">
+                                                                    <t t-esc="customer.email"/>
+                                                                </t>
+                                                                <t t-else="">N/A</t>
+                                                            </td>
+                                                            <td style="padding: 10px; border: 1px solid #ddd;">
+                                                                <t t-esc="customer.phone if customer.phone else 'N/A'"/>
+                                                            </td>
+                                                            <td style="padding: 10px; border: 1px solid #ddd;">
+                                                                <div style="line-height: 1.4;">
+                                                                    <t t-if="customer.street">
+                                                                        <t t-esc="customer.street"/><br/>
+                                                                    </t>
+                                                                    <t t-if="customer.street2">
+                                                                        <t t-esc="customer.street2"/><br/>
+                                                                    </t>
+                                                                    <t t-if="customer.city">
+                                                                        <t t-esc="customer.city"/>
+                                                                        <t t-if="customer.state_id">
+                                                                            , <t t-esc="customer.state_id.name"/>
+                                                                        </t>
+                                                                        <br/>
+                                                                    </t>
+                                                                    <t t-if="customer.country_id">
+                                                                        <t t-esc="customer.country_id.name"/>
+                                                                    </t>
+                                                                    <t t-if="not customer.street and not customer.city and not customer.country_id">
+                                                                        N/A
+                                                                    </t>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </t>
+                                    
+                                    <t t-else="">
+                                        <div style="background-color: #f9f9f9; padding: 15px; border-radius: 5px; text-align: center; margin-top: 20px;">
+                                            <p style="color: #95a5a6; margin: 0;">
+                                                📝 No customers associated with this record
+                                            </p>
+                                        </div>
+                                    </t>
+                                    
+                                    <!-- الملاحظات -->
+                                    <t t-if="o.notes and o.notes.strip()">
+                                        <div style="margin-top: 25px; padding: 15px; background-color: #fffde7; border-left: 4px solid #ffd54f; border-radius: 4px;">
+                                            <h5 style="margin-top: 0; color: #ff8f00; margin-bottom: 10px;">
+                                                📝 Notes
+                                            </h5>
+                                            <p style="white-space: pre-line; margin: 0; line-height: 1.6;">
+                                                <t t-esc="o.notes"/>
+                                            </p>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+                        
+                        <!-- ملخص نهائي -->
+                        <div style="margin-top: 40px; padding: 20px; background-color: #2c3e50; color: white; border-radius: 8px; page-break-inside: avoid;">
+                            <h4 style="margin-top: 0; text-align: center;">Final Report Summary</h4>
+                            <div style="display: flex; justify-content: space-around; text-align: center; margin-top: 20px;">
+                                <div>
+                                    <div style="font-size: 28px; font-weight: bold; margin-bottom: 5px;">
+                                        <t t-esc="len(docs)"/>
+                                    </div>
+                                    <div style="font-size: 14px; opacity: 0.9;">Total Records</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 28px; font-weight: bold; margin-bottom: 5px;">
+                                        <t t-esc="sum(record.customer_count for record in docs)"/>
+                                    </div>
+                                    <div style="font-size: 14px; opacity: 0.9;">Total Customers</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 28px; font-weight: bold; margin-bottom: 5px;">
+                                        <t t-set="all_customers" t-value="[]"/>
+                                        <t t-foreach="docs" t-as="rec">
+                                            <t t-foreach="rec.customer_ids" t-as="cust">
+                                                <t t-set="all_customers" t-value="all_customers + [cust.id]"/>
+                                            </t>
+                                        </t>
+                                        <t t-esc="len(set(all_customers))"/>
+                                    </div>
+                                    <div style="font-size: 14px; opacity: 0.9;">Unique Customers</div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
